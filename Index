@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BOSS PIZZA — Smart Table Menu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen pb-28 font-sans">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-zinc-900/95 backdrop-blur border-b border-zinc-800 px-4 py-3 flex items-center justify-between gap-2">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 id="restName" class="text-lg font-extrabold tracking-wide text-amber-400"></h1>
+      </div>
+      <div class="flex items-center gap-2 mt-0.5">
+        <span class="text-[11px] font-semibold text-emerald-400">🟢 100% PURE VEG</span>
+        <span class="text-zinc-600">•</span>
+        <a id="instaHeaderLink" href="#" target="_blank" class="text-[11px] font-semibold text-pink-400 hover:underline">
+          📸 @the_boss_pizza4255
+        </a>
+      </div>
+    </div>
+    <span id="tableBadge" class="bg-amber-500 text-black font-extrabold text-xs px-3 py-1.5 rounded-full whitespace-nowrap">
+      TABLE 1
+    </span>
+  </header>
+
+  <!-- Quick Table Actions -->
+  <section class="px-4 pt-4">
+    <p class="text-xs uppercase tracking-wider text-zinc-400 mb-2 font-semibold">1-Tap Table Service</p>
+    <div class="grid grid-cols-4 gap-2 text-center text-xs">
+      <button onclick="sendQuickRequest('Call Waiter')" class="bg-zinc-900 border border-zinc-800 active:scale-95 transition p-2.5 rounded-xl flex flex-col items-center gap-1">
+        <span class="text-lg">🙋‍♂️</span>
+        <span class="font-medium text-zinc-200">Waiter</span>
+      </button>
+      <button onclick="sendQuickRequest('Need Drinking Water')" class="bg-zinc-900 border border-zinc-800 active:scale-95 transition p-2.5 rounded-xl flex flex-col items-center gap-1">
+        <span class="text-lg">💧</span>
+        <span class="font-medium text-zinc-200">Water</span>
+      </button>
+      <button onclick="sendQuickRequest('Clean Table')" class="bg-zinc-900 border border-zinc-800 active:scale-95 transition p-2.5 rounded-xl flex flex-col items-center gap-1">
+        <span class="text-lg">✨</span>
+        <span class="font-medium text-zinc-200">Clean</span>
+      </button>
+      <button onclick="sendQuickRequest('Bring Final Bill')" class="bg-zinc-900 border border-zinc-800 active:scale-95 transition p-2.5 rounded-xl flex flex-col items-center gap-1">
+        <span class="text-lg">🧾</span>
+        <span class="font-medium text-zinc-200">Bill</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Search Bar -->
+  <section class="px-4 pt-4">
+    <input id="searchInput" oninput="renderMenu()" type="text" placeholder="Search pizza, burger, pasta, sandwich, maggi..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+  </section>
+
+  <!-- Categories -->
+  <div id="categoryBar" class="px-4 pt-3 flex gap-2 overflow-x-auto no-scrollbar"></div>
+
+  <!-- Menu List -->
+  <main id="menuContainer" class="px-4 pt-4 space-y-3"></main>
+
+  <!-- Instagram Promo Footer -->
+  <section class="px-4 pt-6">
+    <a id="instaFooterLink" href="#" target="_blank" class="block bg-gradient-to-r from-pink-600/20 via-purple-600/20 to-amber-500/20 border border-pink-500/30 rounded-2xl p-4 text-center">
+      <p class="text-sm font-bold text-white">📸 Follow THE BOSS PIZZA on Instagram</p>
+      <p class="text-xs text-zinc-300 mt-1">Tag <span class="text-pink-400 font-semibold">@the_boss_pizza4255</span> in your story for daily specials!</p>
+    </a>
+  </section>
+
+  <!-- Bottom Cart Bar -->
+  <div id="cartBar" class="hidden fixed bottom-3 left-3 right-3 z-40 bg-amber-500 text-black rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between">
+    <div>
+      <p id="cartSummary" class="text-xs font-bold uppercase"></p>
+      <p id="cartTotal" class="text-lg font-extrabold"></p>
+    </div>
+    <button onclick="openCheckout()" class="bg-black text-white text-sm font-bold px-4 py-2 rounded-xl active:scale-95 transition">
+      View Order →
+    </button>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end justify-center">
+    <div class="bg-zinc-900 w-full max-w-md rounded-t-3xl border-t border-zinc-800 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Confirm Table Order</h2>
+        <button onclick="closeCheckout()" class="text-zinc-400 text-sm px-2 py-1">✕ Close</button>
+      </div>
+
+      <div id="modalItems" class="space-y-2 border-y border-zinc-800 py-3 text-sm"></div>
+
+      <input id="cookingNote" type="text" placeholder="Cooking note (e.g. Extra spicy, less mayo, oregano)..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500" />
+
+      <button onclick="submitOrder()" class="w-full bg-amber-500 text-black font-extrabold py-3.5 rounded-xl text-sm active:scale-95 transition">
+        Send Order to Owner →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      restaurantName: "THE BOSS PIZZA",
+      ownerWhatsApp: "916239304255",
+      instagramUrl: "https://www.instagram.com/the_boss_pizza4255",
+      menu: [
+        // PIZZAS (S, M, L, XL)
+        { id: 1, name: "Veggies Delight Pizza", category: "Pizzas", desc: "Onion • Capsicum • Sweet Corn", sizes: { S: 100, M: 180, L: 280, XL: 380 } },
+        { id: 2, name: "Cheese Pizza", category: "Pizzas", desc: "Cheese Only", sizes: { S: 120, M: 200, L: 300, XL: 400 } },
+        { id: 3, name: "Red Paprika Pizza", category: "Pizzas", desc: "Onion • Red Paprika", sizes: { S: 120, M: 180, L: 280, XL: 380 } },
+        { id: 4, name: "Paneer Special Pizza", category: "Pizzas", desc: "Onion • Red Paprika • Paneer", sizes: { S: 130, M: 190, L: 290, XL: 390 } },
+        { id: 5, name: "Makhani Pizza", category: "Pizzas", tag: "🌶️ Spicy", desc: "Onion • Capsicum • Sweet Corn • Paneer • Red Paprika", sizes: { S: 150, M: 220, L: 320, XL: 420 } },
+        { id: 6, name: "Tandoori Pizza", category: "Pizzas", desc: "Onion • Capsicum • Sweet Corn • Paneer • Olives", sizes: { S: 150, M: 220, L: 320, XL: 420 } },
+        { id: 7, name: "Boss Special Pizza", category: "Pizzas", tag: "⭐ Signature", desc: "Jalapeno • Olives • Red Paprika • Paneer • Onion • Capsicum • Sweet Corn", sizes: { S: 150, M: 220, L: 330, XL: 430 } },
+        { id: 8, name: "Farm House Pizza", category: "Pizzas", tag: "🔥 Best Seller", desc: "Jalapeno • Olives • Red Paprika • Marinated Paneer • Onion • Capsicum • Sweet Corn", sizes: { S: 160, M: 230, L: 340, XL: 460 } },
+        { id: 9, name: "Paneer Loaded Pizza", category: "Pizzas", desc: "All Veggies • Extra Paneer • Extra Cheese", sizes: { S: 170, M: 270, L: 390, XL: 480 } },
+        { id: 10, name: "Full Loaded Pizza", category: "Pizzas", tag: "❤️ Most Loved", desc: "Loaded with premium toppings & extra cheese", sizes: { S: 200, M: 290, L: 400, XL: 490 } },
+        { id: 11, name: "Extra Cheese Add-on", category: "Pizzas", desc: "Add extra mozzarella cheese to your pizza", sizes: { S: 30, M: 40, L: 50, XL: 60 } },
+
+        // BURGERS
+        { id: 12, name: "Veg. Burger", category: "Burgers", price: 40, desc: "Classic crispy veg patty burger" },
+        { id: 13, name: "Veg. Paneer Burger", category: "Burgers", price: 50, desc: "Veg patty layered with fresh paneer" },
+        { id: 14, name: "Veg. Cheese Burger", category: "Burgers", price: 50, desc: "Loaded with melted cheese slice" },
+        { id: 15, name: "Veg. Cheese Paneer Burger", category: "Burgers", price: 60, desc: "Double delight of cheese & paneer" },
+        { id: 16, name: "Veg. Crunchy Burger", category: "Burgers", price: 60, desc: "Extra crunchy patty with creamy sauces" },
+        { id: 17, name: "Veg. Makhani Burger", category: "Burgers", price: 70, desc: "Rich Indian makhani gravy flavor" },
+        { id: 18, name: "Veg. Mexican Burger", category: "Burgers", price: 80, desc: "Zesty salsa, jalapenos & herbs" },
+        { id: 19, name: "Boss Special Burger", category: "Burgers", tag: "❤️ Most Loved", price: 90, desc: "House special loaded jumbo burger" },
+        { id: 20, name: "Double Decker Burger", category: "Burgers", price: 100, desc: "Double patty stacked burger" },
+
+        // FRENCH FRIES
+        { id: 21, name: "Plain Fries", category: "French Fries", price: 70, desc: "Classic salted golden fries" },
+        { id: 22, name: "Masala Fries", category: "French Fries", price: 80, desc: "Tossed in tangy peri-peri & chat masala" },
+        { id: 23, name: "Cheese Loaded Fries", category: "French Fries", tag: "🔥 Best Seller", price: 120, desc: "Crispy fries topped with liquid cheese" },
+        { id: 24, name: "Cheese Nugget", category: "French Fries", price: 120, desc: "Crispy golden cheese bites" },
+        { id: 25, name: "Cheese Garlic Shots", category: "French Fries", price: 70, desc: "Crunchy garlic potato shots" },
+
+        // PASTA
+        { id: 26, name: "Red Sauce Pasta", category: "Pasta", tag: "🌶️ Spicy", price: 90, desc: "Tangy & spicy arrabbiata tomato pasta" },
+        { id: 27, name: "White Sauce Pasta", category: "Pasta", price: 120, desc: "Rich & creamy cheesy alfredo pasta" },
+        { id: 28, name: "Tandoori Pasta", category: "Pasta", price: 110, desc: "Smoky tandoori flavored creamy pasta" },
+        { id: 29, name: "Makhani Pasta", category: "Pasta", price: 110, desc: "Desi makhani sauce fusion pasta" },
+        { id: 30, name: "Mix Sauce Pasta", category: "Pasta", tag: "⭐ Favourite", price: 120, desc: "Best blend of red & white creamy sauces" },
+
+        // SANDWICH
+        { id: 31, name: "Veggie Grilled Sandwich", category: "Sandwich", price: 70, desc: "Fresh veggies grilled to crisp perfection" },
+        { id: 32, name: "Cheese Corn Sandwich", category: "Sandwich", price: 70, desc: "Sweet corn & melted cheese filling" },
+        { id: 33, name: "Tandoori Sandwich", category: "Sandwich", tag: "🌶️ Spicy", price: 70, desc: "Spicy tandoori mayo & grilled veggies" },
+        { id: 34, name: "Paneer Spl. Sandwich", category: "Sandwich", tag: "🔥 Best Seller", price: 80, desc: "Spiced paneer cubes grilled in butter" },
+        { id: 35, name: "Cheese Veg. Sandwich", category: "Sandwich", price: 80, desc: "Loaded veggies with extra cheese" },
+        { id: 36, name: "Cheese Paneer Sandwich", category: "Sandwich", price: 100, desc: "Rich paneer & gooey cheese sandwich" },
+        { id: 37, name: "Boss Spl. Sandwich", category: "Sandwich", tag: "⭐ Signature", price: 120, desc: "Triple-layer house signature sandwich" },
+
+        // MAGGI
+        { id: 38, name: "Plain Maggi", category: "Maggi", price: 30, desc: "Classic hot masala Maggi" },
+        { id: 39, name: "Double Masala Maggi", category: "Maggi", price: 40, desc: "Extra chatpata double masala Maggi" },
+        { id: 40, name: "Vegetable Maggi", category: "Maggi", price: 50, desc: "Cooked with fresh crunchy veggies" },
+        { id: 41, name: "Cheese Corn Maggi", category: "Maggi", price: 50, desc: "Creamy cheese & sweet corn Maggi" },
+        { id: 42, name: "Paneer Maggi", category: "Maggi", price: 60, desc: "Loaded with soft paneer cubes" },
+        { id: 43, name: "Boss Spl. Maggi", category: "Maggi", tag: "⭐ Signature", price: 80, desc: "Special loaded veg, paneer & cheese Maggi" }
+      ]
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const tableNumber = params.get("table") || "1";
+    let selectedCategory = "All";
+    let selectedSize = {};
+    let cart = {};
+
+    document.getElementById("restName").innerText = CONFIG.restaurantName;
+    document.getElementById("tableBadge").innerText = "TABLE " + tableNumber;
+    document.getElementById("instaHeaderLink").href = CONFIG.instagramUrl;
+    document.getElementById("instaFooterLink").href = CONFIG.instagramUrl;
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(CONFIG.menu.map(i => i.category))];
+      document.getElementById("categoryBar").innerHTML = cats.map(cat => `
+        <button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
+          selectedCategory === cat ? "bg-amber-500 text-black" : "bg-zinc-900 text-zinc-300 border border-zinc-800"
+        }">${cat}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function selectSize(id, size) {
+      selectedSize[id] = size;
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = CONFIG.menu.filter(item => {
+        const matchCat = selectedCategory === "All" || item.category === selectedCategory;
+        const matchSearch = item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById("menuContainer").innerHTML = filtered.map(item => {
+        const hasSizes = !!item.sizes;
+        const activeSize = hasSizes ? (selectedSize[item.id] || "S") : "";
+        const price = hasSizes ? item.sizes[activeSize] : item.price;
+        const cartKey = hasSizes ? `${item.id}_${activeSize}` : `${item.id}`;
+        const qty = cart[cartKey] || 0;
+
+        const sizeButtons = hasSizes ? `
+          <div class="flex gap-1.5 pt-1.5">
+            ${["S", "M", "L", "XL"].map(sz => `
+              <button onclick="selectSize(${item.id}, '${sz}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${
+                activeSize === sz
+                  ? "bg-amber-500 text-black border-amber-500"
+                  : "bg-zinc-950 text-zinc-400 border-zinc-800"
+              }">${sz}</button>
+            `).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <div class="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs">🟢</span>
+                <h3 class="font-bold text-sm text-white">${item.name}</h3>
+                ${item.tag ? `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">${item.tag}</span>` : ""}
+              </div>
+              <p class="text-xs text-zinc-400 leading-snug">${item.desc}</p>
+              ${sizeButtons}
+              <p class="text-sm font-extrabold text-amber-400 pt-1">₹${price} ${hasSizes ? `<span class="text-[11px] font-normal text-zinc-400">(${activeSize})</span>` : ""}</p>
+            </div>
+            <div>
+              ${qty === 0
+                ? `<button onclick="changeQty('${cartKey}', 1)" class="bg-zinc-800 hover:bg-amber-500 hover:text-black text-amber-400 border border-amber-500/40 font-bold text-xs px-4 py-2 rounded-xl whitespace-nowrap">+ ADD</button>`
+                : `<div class="flex items-center gap-2 bg-amber-500 text-black font-extrabold rounded-xl px-2 py-1 text-sm">
+                    <button onclick="changeQty('${cartKey}', -1)" class="px-1.5">−</button>
+                    <span>${qty}</span>
+                    <button onclick="changeQty('${cartKey}', 1)" class="px-1.5">+</button>
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeQty(key, delta) {
+      cart[key] = (cart[key] || 0) + delta;
+      if (cart[key] <= 0) delete cart[key];
+      renderMenu();
+      updateCartBar();
+    }
+
+    function parseCartItem(key) {
+      const [id, size] = key.split("_");
+      const item = CONFIG.menu.find(m => m.id == id);
+      if (!item) return null;
+      const unitPrice = size ? item.sizes[size] : item.price;
+      const label = size ? `${item.name} (${size})` : item.name;
+      return { label, unitPrice };
+    }
+
+    function getCartTotals() {
+      let count = 0, total = 0;
+      for (const [key, qty] of Object.entries(cart)) {
+        const parsed = parseCartItem(key);
+        if (parsed) {
+          count += qty;
+          total += parsed.unitPrice * qty;
+        }
+      }
+      return { count, total };
+    }
+
+    function updateCartBar() {
+      const { count, total } = getCartTotals();
+      const bar = document.getElementById("cartBar");
+      if (count === 0) {
+        bar.classList.add("hidden");
+      } else {
+        bar.classList.remove("hidden");
+        document.getElementById("cartSummary").innerText = `${count} Item(s) • Table ${tableNumber}`;
+        document.getElementById("cartTotal").innerText = `₹${total}`;
+      }
+    }
+
+    function sendQuickRequest(requestText) {
+      const msg = `🔔 *TABLE ${tableNumber} ALERT*\nCafe: ${CONFIG.restaurantName}\nRequest: *${requestText}*`;
+      window.open(`https://wa.me/${CONFIG.ownerWhatsApp}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function openCheckout() {
+      const { total } = getCartTotals();
+      const lines = Object.entries(cart).map(([key, qty]) => {
+        const parsed = parseCartItem(key);
+        return `<div class="flex justify-between"><span>${qty} × ${parsed.label}</span><span class="font-bold">₹${parsed.unitPrice * qty}</span></div>`;
+      }).join("");
+      document.getElementById("modalItems").innerHTML = lines + `<div class="flex justify-between pt-2 border-t border-zinc-800 text-base font-extrabold text-amber-400"><span>Total Bill</span><span>₹${total}</span></div>`;
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    function submitOrder() {
+      const { total } = getCartTotals();
+      const note = document.getElementById("cookingNote").value.trim();
+      const itemLines = Object.entries(cart).map(([key, qty]) => {
+        const parsed = parseCartItem(key);
+        return `• ${qty}x ${parsed.label} = ₹${parsed.unitPrice * qty}`;
+      }).join("\n");
+
+      const msg = `🍕 *NEW ORDER - TABLE ${tableNumber}*\n*${CONFIG.restaurantName}*\n\n${itemLines}\n\n*Total: ₹${total}*${note ? `\nNote: ${note}` : ""}`;
+      window.open(`https://wa.me/${CONFIG.ownerWhatsApp}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    renderCategories();
+    renderMenu();
+  </script>
+</body>
+</html>
